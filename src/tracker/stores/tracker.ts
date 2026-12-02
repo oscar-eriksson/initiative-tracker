@@ -77,10 +77,11 @@ function createTracker() {
                         $logFile.set(_logger.getFile());
                     });
             } else {
-                _logger?.log(`Combat re-started`);
+                _logger?.logNote("\u25b6\ufe0f Combat resumed");
             }
         } else {
-            _logger?.log("Combat stopped");
+            _logger?.recap();
+            _logger?.logNote("\u23f8\ufe0f Combat stopped");
         }
         updateAndSave((creatures) => {
             if (creatures.length && !creatures.find((c) => c.active)) {
@@ -158,8 +159,8 @@ function createTracker() {
     });
 
     const logNewInitiative = (creature: Creature) => {
-        _logger?.log(
-            `${creature.getName()} initiative changed to ${creature.initiative}`
+        _logger?.logEvent(
+            `\ud83c\udfaf **${creature.getName()}** initiative \u2192 ${creature.initiative}`
         );
     };
 
@@ -269,16 +270,16 @@ function createTracker() {
             }
             if ("hidden" in change) {
                 creature.hidden = change.hidden!;
-                _logger.log(
-                    `${creature.getName()} ${
+                _logger?.logEvent(
+                    `${creature.hidden ? "\ud83d\ude48" : "\ud83d\udc41\ufe0f"} **${creature.getName()}** ${
                         creature.hidden ? "hidden" : "revealed"
                     }`
                 );
             }
             if ("enabled" in change) {
                 creature.enabled = change.enabled!;
-                _logger.log(
-                    `${creature.getName()} ${
+                _logger?.logEvent(
+                    `\u23fb **${creature.getName()}** ${
                         creature.enabled ? "enabled" : "disabled"
                     }`
                 );
@@ -525,6 +526,9 @@ function createTracker() {
                     if (suffix) name.push(suffix);
                     const message: UpdateLogMessage = {
                         name: name.join(" "),
+                        before: creature.hp,
+                        maxHp: creature.max,
+                        player: creature.player,
                         hp: null,
                         temp: false,
                         max: false,
@@ -659,9 +663,9 @@ function createTracker() {
                                 );
                             }
 
-                            _logger?.log("###", `Round ${round}`);
+                            _logger?.startRound(round);
                         }
-                        _logger?.log("#####", `${next.getName()}'s turn`);
+                        _logger?.startTurn(next.getName(), next.player);
                         next.active = true;
                     }
                 }
@@ -702,9 +706,9 @@ function createTracker() {
                                     )
                                 );
                             }
-                            _logger?.log("###", `Round ${round}`);
+                            _logger?.startRound(round, false);
                         }
-                        _logger?.log("#####", `${prev.getName()}'s turn`);
+                        _logger?.startTurn(prev.getName(), prev.player);
                         prev.active = true;
                     }
                 }
@@ -740,9 +744,10 @@ function createTracker() {
                     }
                 }
                 rollIntiative(plugin, toRoll);
-                _logger?.log(
-                    _logger?.join(items.map((c) => c.name)),
-                    "added to the combat."
+                _logger?.logEvent(
+                    `\u2795 ${_logger?.join(
+                        items.map((c) => `**${c.name}**`)
+                    )} joined the combat`
                 );
                 setNumbers(creatures);
                 return creatures;
@@ -751,9 +756,10 @@ function createTracker() {
             updateAndSave((creatures) => {
                 creatures = creatures.filter((m) => !items.includes(m));
 
-                _logger?.log(
-                    _logger?.join(items.map((c) => c.name)),
-                    "removed from the combat."
+                _logger?.logEvent(
+                    `\u2796 ${_logger?.join(
+                        items.map((c) => `**${c.name}**`)
+                    )} left the combat`
                 );
                 return creatures;
             }),
@@ -853,7 +859,7 @@ function createTracker() {
                     creature.enabled = true;
                     creature.status.clear();
                 }
-                _logger?.log("Encounter HP & Statuses reset");
+                _logger?.logEvent("\ud83d\udd04 Encounter HP & statuses reset");
                 return creatures;
             }),
 
@@ -1295,6 +1301,9 @@ class Tracker {
                 if (suffix) name.push(suffix);
                 const message: UpdateLogMessage = {
                     name: name.join(" "),
+                    before: creature.hp,
+                    maxHp: creature.max,
+                    player: creature.player,
                     hp: null,
                     temp: false,
                     max: false,

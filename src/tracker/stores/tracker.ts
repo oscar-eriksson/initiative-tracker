@@ -213,7 +213,7 @@ function createTracker() {
                     }
                 }
                 creature.hp += change.hp;
-                if (_settings.autoStatus && creature.hp <= 0) {
+                if (_settings.autoStatus && creature.max > 0 && creature.hp <= 0) {
                     const unc = _settings.statuses.find(
                         (s) => s.id == _settings.unconsciousId
                     );
@@ -1185,7 +1185,7 @@ class Tracker {
                     }
                 }
                 creature.hp += change.hp;
-                if (this.#data.autoStatus && creature.hp <= 0) {
+                if (this.#data.autoStatus && creature.max > 0 && creature.hp <= 0) {
                     const unc = this.#data.statuses.find(
                         (s) => s.id == this.#data.unconsciousId
                     );

@@ -229,8 +229,12 @@ export default class Logger {
     private tally(hit: UpdateLogMessage) {
         const dealt = -hit.hp!;
         const before = hit.before!;
-        const effective = Math.min(dealt, Math.max(before, 0));
-        const down = before > 0 && dealt >= before;
+        // No max HP means HP isn't tracked (e.g. PCs): don't guess overkill or "down".
+        const tracked = !!hit.maxHp;
+        const effective = tracked
+            ? Math.min(dealt, Math.max(before, 0))
+            : dealt;
+        const down = tracked && before > 0 && dealt >= before;
         const who = this.actor?.name ?? "Unknown";
         const t = this.totals.get(who) ?? {
             dealt: 0,
@@ -257,6 +261,7 @@ export default class Logger {
     ) {
         const before = hit.before!;
         const max = hit.maxHp ? `/${hit.maxHp}` : "";
+        if (!hit.maxHp) return `**${hit.name}** −${r.effective}`;
         let text = `${r.down ? "☠️ " : ""}**${hit.name}** −${r.effective}`;
         if (r.overkill > 0) text += ` (+${r.overkill} overkill)`;
         if (r.down) text += " → down";
